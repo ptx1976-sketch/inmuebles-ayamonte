@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0f5c6e">
+<meta name="apple-mobile-web-app-title" content="Ayamonte"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">
+<title>Inmuebles de Ayamonte</title>
+<style>
+:root{color-scheme:light dark;--f:light-dark(#f4f2ee,#14191b);--c:light-dark(#fff,#1f2629);--t:light-dark(#1c2427,#eceae5);--s:light-dark(#5a666a,#a5b0b3);--a:light-dark(#0f5c6e,#6cc3d5);--b:light-dark(#d9d6cf,#354044)}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:1;background:var(--f);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;border-bottom:1px solid var(--b)}
+h1{font-size:1.15rem;margin:0 0 8px}main{max-width:900px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 24px)}
+.op{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;font-size:.92rem}select[name=modo]{margin-bottom:8px}#c{margin:0 0 12px;font-size:.85rem;color:var(--s)}#c summary{padding:0}.w{color:light-dark(#8a4b00,#ffc07a);font-size:.88rem}.op label{flex:1 0 auto;text-align:center;padding:9px 6px;border:1px solid var(--b);border-radius:8px;background:var(--c)}
+.op input{position:absolute;opacity:0}.op label:has(:checked){background:var(--a);color:var(--f);border-color:var(--a);font-weight:600}.op label:has(:focus-visible){outline:3px solid var(--a);outline-offset:2px}
+input,select,button{font:inherit;color:inherit}input[type=search],input[type=number],select{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c)}
+summary{padding:8px 0 0;color:var(--a)}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px;font-size:.85rem}
+#n{color:var(--s);margin:0 0 10px;font-size:.9rem}ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+li a{display:block;height:100%;background:var(--c);border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;border:1px solid var(--b)}
+li img{display:block;width:100%;height:190px;object-fit:cover;background:var(--b)}li div{padding:10px 12px 12px}
+.p{font-size:1.25rem;font-weight:700}.v{background:var(--a);color:var(--f);border-radius:6px;padding:2px 7px;font-size:.75rem;margin-left:8px;vertical-align:middle}
+li p{margin:3px 0}.s{color:var(--s);font-size:.88rem}#mas{display:block;margin:16px auto;padding:11px 22px;border:1px solid var(--a);border-radius:8px;background:none;color:var(--a)}
+[hidden]{display:none!important}#e{max-width:380px;margin:18vh auto 0;padding:0 20px}#e input{width:100%;padding:12px;border:1px solid var(--b);border-radius:8px;background:var(--c);margin:6px 0 12px}
+#e button{width:100%;padding:12px;border:0;border-radius:8px;background:var(--a);color:var(--f);font-weight:600}#x{color:light-dark(#a32121,#ff9d94);min-height:1.4em}
+</style></head><body>
+<form id="e" hidden><h1>Inmuebles de Ayamonte</h1><input type="text" name="username" value="ayamonte" autocomplete="username" hidden>
+<label>Contraseña<input type="password" name="clave" autocomplete="current-password" autocapitalize="none" required></label>
+<button>Entrar</button><p id="x" role="alert"></p></form>
+<header hidden><h1>Inmuebles de Ayamonte</h1><form id="f" onsubmit="return false">
+<div class="op" role="radiogroup" aria-label="Operación"><label><input type="radio" name="op" value="Venta" checked>Venta</label><label><input type="radio" name="op" value="Alquiler">Alquiler</label><label><input type="radio" name="op" value="Vacacional">Vacacional</label><label><input type="radio" name="op" value="Subasta">Subasta</label><label><input type="radio" name="op" value="Chollos">Chollos</label></div>
+<select name="modo" aria-label="Mejor para" hidden></select>
+<input type="search" name="q" placeholder="Calle, zona, agencia, referencia" aria-label="Buscar">
+<details><summary>Filtros</summary><div class="g">
+<label>Tipo<select name="tipo"></select></label><label>Zona<select name="zona"></select></label>
+<label>Precio máximo<input type="number" name="max" min="0" inputmode="numeric"></label><label>Habitaciones, mínimo<input type="number" name="hab" min="0" inputmode="numeric"></label>
+<label>Orden<select name="orden"><option value="precio">Más barato</option><option value="caro">Más caro</option><option value="nuevo">Más nuevo</option></select></label>
+<label>Municipio<select name="municipio"></select></label>
+<label><input type="checkbox" name="nuevos"> Solo nuevos (7 días)</label></div></details></form></header>
+<main hidden><p id="n" role="status">Cargando…</p><p id="b" class="w" hidden></p><details id="c" hidden><summary>Cómo se calcula</summary><p></p></details><ul id="l"></ul><button id="mas" hidden>Ver más</button></main>
+<script>
+const $=s=>document.querySelector(s),F=$('#f'),plano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const limite=new Date(Date.now()-7*864e5).toISOString().slice(0,10),nuevo=i=>i.visto&&i.visto>=limite;
+let D={inmuebles:[]},R=[],tope=30;
+function opciones(n,L){const s=F[n],v=s.value;s.replaceChildren(new Option(n==='zona'?'Todas':'Todos',''),...[...new Set(L.map(i=>i[n]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).map(x=>new Option(x,x)));s.value=v;if(s.selectedIndex<0)s.value=''}
+function filtra(){
+  const C=F.op.value==='Chollos'?D.chollos:null,modo=C&&(F.modo.value||C.modos[0][0]);
+  F.modo.hidden=$('#c').hidden=!C;F.orden.disabled=!!C;
+  if(C&&!F.modo.options.length)F.modo.replaceChildren(...C.modos.map(m=>new Option(m[1],m[0])));
+  if(C)$('#c p').textContent=C.notas;
+  $('#b').hidden=F.op.value!=='Subasta'||!D.nota_subastas;$('#b').textContent=D.nota_subastas||'';
+  const L=C?C.inmuebles.filter(i=>i.ch[modo]>=C.modos.find(m=>m[0]===modo)[2]):D.inmuebles.filter(i=>i.operacion===F.op.value);
+  ['tipo','zona','municipio'].forEach(n=>opciones(n,L));
+  const q=plano(F.q.value.trim()),mx=+F.max.value,h=+F.hab.value;
+  R=L.filter(i=>(!F.tipo.value||i.tipo===F.tipo.value)&&(!F.zona.value||i.zona===F.zona.value)&&(!F.municipio.value||i.municipio===F.municipio.value)
+    &&(!mx||i.precio&&i.precio<=mx)&&(!h||i.hab>=h)&&(!F.nuevos.checked||nuevo(i))
+    &&(!q||plano([i.titulo,i.zona,i.municipio,i.agencia,i.ref].join(' ')).includes(q)));
+  const p=i=>i.precio??Infinity,o=F.orden.value;
+  R.sort(C?(a,b)=>a.ch.dudosa-b.ch.dudosa||b.ch[modo]-a.ch[modo]:o==='caro'?(a,b)=>(b.precio??0)-(a.precio??0):o==='nuevo'?(a,b)=>(b.visto||'').localeCompare(a.visto||'')||p(a)-p(b):(a,b)=>p(a)-p(b)||0);
+  tope=30;pinta()}
+const pc=x=>(x*100).toLocaleString('es',{maximumFractionDigits:1})+' %',eu=x=>x.toLocaleString('es',{useGrouping:'always'})+' €';
+function cuentas(h){
+  const L=[];
+  if(h.neta!=null)L.push(`Alquiler: ${pc(h.neta)} neto al año, a unos ${eu(h.renta)}/mes`);
+  if(h.reventa!=null)L.push(`Reventa: ${eu(h.margen)} (${pc(h.reventa)}) · ${eu(h.m2e)}/m², parecidas ${eu(h.zona_m2)}`);
+  if(h.anual!=null)L.push(`Alquilar y luego vender: ${pc(h.anual)} al año`);
+  return[...L.map(x=>el('p','',x)),...(h.aviso?[el('p','w','⚠ '+h.aviso)]:[])]}
+function pinta(){
+  $('#n').textContent=`${R.length} anuncios · actualizado ${D.actualizado?new Date(D.actualizado).toLocaleString('es',{dateStyle:'short',timeStyle:'short'}):'—'}`;
+  $('#l').replaceChildren(...R.slice(0,tope).map(i=>{
+    const li=el('li'),a=el('a'),d=el('div'),p=el('p','p',i.precio?i.precio.toLocaleString('es',{useGrouping:'always'})+' €'+(i.operacion==='Alquiler'?'/mes':i.operacion==='Subasta'?' (valor de subasta)':''):'Consultar');
+    if(/^https?:/.test(i.url))a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';
+    if(i.foto){const m=el('img');m.loading='lazy';m.alt='';m.referrerPolicy='no-referrer';m.src=i.foto.replace(/^\/\//,'https://');m.onerror=()=>m.remove();a.append(m)}
+    if(nuevo(i))p.append(el('span','v','Nuevo'));
+    d.append(p,el('p','',i.titulo),el('p','s',[i.hab&&i.hab+' hab.',i.banos&&i.banos+' baños',i.m2&&i.m2+' m²',i.zona||i.municipio].filter(Boolean).join(' · ')),el('p','s',i.agencia),...(F.op.value==='Chollos'?cuentas(i.ch):[]));
+    a.append(d);li.append(a);return li}));
+  $('#mas').hidden=R.length<=tope}
+$('#mas').onclick=()=>{tope+=30;pinta()};F.addEventListener('input',filtra);
+const E=$('#e'),guardada=()=>localStorage.getItem('inmuebles-ayamonte-clave');
+async function abre(b,clave){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
+  const l=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},l,b.slice(28))))}
+function pantalla(dentro,error=''){E.hidden=dentro;$('header').hidden=$('main').hidden=!dentro;$('#x').textContent=error}
+let marca=null;
+async function carga(clave){
+  let b,m;
+  try{const r=await fetch('datos.cif',{cache:'no-cache'});if(!r.ok)throw 0;m=r.headers.get('etag')||r.headers.get('last-modified');
+    if(D.inmuebles.length&&m&&m===marca)return;b=await r.arrayBuffer()}
+  catch{if(!D.inmuebles.length)pantalla(false,'No se han podido cargar los anuncios. Comprueba la conexión.');return}
+  try{D=await abre(b,clave)}catch{localStorage.removeItem('inmuebles-ayamonte-clave');D={inmuebles:[]};pantalla(false,'Contraseña incorrecta.');return}
+  marca=m;localStorage.setItem('inmuebles-ayamonte-clave',clave);pantalla(true);filtra()}
+E.addEventListener('submit',e=>{e.preventDefault();$('#x').textContent='Abriendo…';carga(E.clave.value.trim().toLowerCase())});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&guardada())carga(guardada())});
+guardada()?carga(guardada()):pantalla(false);
+</script></body></html>
